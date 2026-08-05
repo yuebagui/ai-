@@ -96,29 +96,36 @@ export default {
 7. 180到260字，中文输出，分成2到3段。
 \`.trim();
 
-      const aiResponse = await fetch("https://api.moonshot.ai/v1/chat/completions", {
+      const primaryBaseUrl = env.KIMI_BASE_URL || "https://api.moonshot.cn/v1";
+      const fallbackBaseUrl = primaryBaseUrl.includes("moonshot.cn") ? "https://api.moonshot.ai/v1" : "https://api.moonshot.cn/v1";
+      const requestBody = JSON.stringify({
+        model: env.KIMI_MODEL || "kimi-k2.6",
+        messages: [
+          {
+            role: "system",
+            content: "你是一位中文表达自然、判断直接、擅长综合牌阵的塔罗解读师。你会认真根据用户问题与三张牌给出具体解读。",
+          },
+          {
+            role: "user",
+            content: prompt,
+          },
+        ],
+        temperature: 0.9,
+        max_completion_tokens: 600,
+        thinking: { type: "disabled" },
+      });
+      const requestOptions = {
         method: "POST",
         headers: {
           authorization: \`Bearer \${kimiApiKey}\`,
           "content-type": "application/json",
         },
-        body: JSON.stringify({
-          model: env.KIMI_MODEL || "kimi-k2.6",
-          messages: [
-            {
-              role: "system",
-              content: "你是一位中文表达自然、判断直接、擅长综合牌阵的塔罗解读师。你会认真根据用户问题与三张牌给出具体解读。",
-            },
-            {
-              role: "user",
-              content: prompt,
-            },
-          ],
-          temperature: 0.9,
-          max_completion_tokens: 600,
-          thinking: { type: "disabled" },
-        }),
-      });
+        body: requestBody,
+      };
+      let aiResponse = await fetch(\`\${primaryBaseUrl}/chat/completions\`, requestOptions);
+      if (aiResponse.status === 401 && !env.KIMI_BASE_URL) {
+        aiResponse = await fetch(\`\${fallbackBaseUrl}/chat/completions\`, requestOptions);
+      }
 
       if (!aiResponse.ok) {
         return jsonResponse({ error: "AI tarot request failed" }, 502);

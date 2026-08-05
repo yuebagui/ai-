@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "build": "node scripts/build-sites.js"
+    "build": "node scripts/build-sites.js",
+    "dev:kimi": "node scripts/dev-server.js"
   },
   "dependencies": {},
   "devDependencies": {}
