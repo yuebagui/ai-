@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>灵犀命盘</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="screen active" id="home">
+        <div class="hero">
+          <img src="assets/celestial-hero.png" alt="" />
+          <div class="hero-shade"></div>
+          <div class="hero-content">
+            <div class="brand-row">
+              <div class="brand-mark">灵</div>
+              <span>灵犀命盘</span>
+            </div>
+            <p class="eyebrow" id="todayLabel">今日运势</p>
+            <h1 id="dailyKeyword">调整节奏</h1>
+            <p id="dailySummary">今天适合把复杂的心事拆开来看，先处理能落地的部分。</p>
+          </div>
+        </div>
+
+        <div class="content overlap">
+          <article class="fortune-card">
+            <div class="score-ring">
+              <span id="dailyScore">86</span>
+              <small>综合</small>
+            </div>
+            <div class="fortune-grid">
+              <div><strong id="loveScore">82</strong><span>爱情</span></div>
+              <div><strong id="workScore">88</strong><span>事业</span></div>
+              <div><strong id="wealthScore">76</strong><span>财运</span></div>
+              <div><strong id="energyScore">90</strong><span>状态</span></div>
+            </div>
+          </article>
+
+          <div class="daily-actions">
+            <button class="primary-btn" data-action="askDaily">追问今日运势</button>
+            <button class="ghost-btn" data-action="saveDaily">保存运势卡</button>
+          </div>
+
+          <section class="section">
+            <div class="section-title">
+              <h2>快速测算</h2>
+              <button class="text-btn" data-target="profile">完善资料</button>
+            </div>
+            <div class="tool-grid">
+              <button class="tool-card" data-target="profile"><span>命</span><strong>基础命盘</strong><small>性格、感情、事业</small></button>
+              <button class="tool-card" data-target="tarot"><span>牌</span><strong>塔罗三牌</strong><small>现状、阻碍、建议</small></button>
+              <button class="tool-card" data-target="match"><span>合</span><strong>合盘配对</strong><small>关系适配与建议</small></button>
+              <button class="tool-card" data-target="chat"><span>问</span><strong>AI 命理师</strong><small>围绕困惑继续聊</small></button>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-title">
+              <h2>今日宜忌</h2>
+            </div>
+            <div class="dos">
+              <div><span>宜</span><p id="dailyDo">整理计划、主动沟通、早睡</p></div>
+              <div><span>忌</span><p id="dailyDont">冲动承诺、反复试探、情绪消费</p></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="screen" id="profile">
+        <div class="topbar">
+          <button class="icon-btn" data-target="home" aria-label="返回">‹</button>
+          <h2>我的命盘</h2>
+          <button class="text-btn" data-action="resetProfile">重填</button>
+        </div>
+        <div class="content">
+          <form class="profile-form" id="profileForm">
+            <label>昵称<input name="nickname" placeholder="比如 小月" /></label>
+            <div class="date-field" data-date-picker="birth">
+              <span>出生日期</span>
+              <div class="date-selects">
+                <select name="birthYear" aria-label="出生年份"></select>
+                <select name="birthMonth" aria-label="出生月份"></select>
+                <select name="birthDay" aria-label="出生日期"></select>
+              </div>
+            </div>
+            <label>出生时间<select name="birthTime"><option value="unknown">不知道</option><option>子时 23:00-01:00</option><option>丑时 01:00-03:00</option><option>寅时 03:00-05:00</option><option>卯时 05:00-07:00</option><option>辰时 07:00-09:00</option><option>巳时 09:00-11:00</option><option>午时 11:00-13:00</option><option>未时 13:00-15:00</option><option>申时 15:00-17:00</option><option>酉时 17:00-19:00</option><option>戌时 19:00-21:00</option><option>亥时 21:00-23:00</option></select></label>
+            <label>关注方向<select name="focus"><option>感情</option><option>事业</option><option>财运</option><option>学业</option><option>人际</option><option>自我成长</option></select></label>
+            <button class="primary-btn full" type="submit">生成基础命盘</button>
+          </form>
+
+          <article class="report hidden" id="profileReport">
+            <div class="report-head">
+              <span>专属报告</span>
+              <button class="ghost-btn small" data-action="saveProfile">保存</button>
+            </div>
+            <h3 id="reportTitle">你的命盘关键词</h3>
+            <div id="reportContent"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="screen" id="chat">
+        <div class="topbar">
+          <button class="icon-btn" data-target="home" aria-label="返回">‹</button>
+          <h2>AI 命理师</h2>
+          <button class="text-btn" data-action="clearChat">清空</button>
+        </div>
+        <div class="chat-wrap">
+          <div class="quick-prompts">
+            <button data-prompt="我最近感情运怎么样？">感情运</button>
+            <button data-prompt="我适合换工作吗？">换工作</button>
+            <button data-prompt="接下来一个月需要注意什么？">月度提醒</button>
+          </div>
+          <div class="messages" id="messages"></div>
+          <form class="composer" id="chatForm">
+            <input id="chatInput" placeholder="说说你想问的事" />
+            <button class="primary-btn" type="submit">发送</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="screen" id="tarot">
+        <div class="topbar">
+          <button class="icon-btn" data-target="home" aria-label="返回">‹</button>
+          <h2>塔罗三牌</h2>
+          <span></span>
+        </div>
+        <div class="content">
+          <label class="question-box">你的问题<input id="tarotQuestion" placeholder="比如：这段关系接下来会怎样？" /></label>
+          <p class="ritual-copy" id="tarotStatus">默念问题，点击后洗牌并抽出三张牌。</p>
+          <div class="tarot-stage">
+            <button class="tarot-card" aria-label="第一张牌"><span>✦</span></button>
+            <button class="tarot-card" aria-label="第二张牌"><span>✦</span></button>
+            <button class="tarot-card" aria-label="第三张牌"><span>✦</span></button>
+          </div>
+          <button class="primary-btn full" id="drawTarotBtn" data-action="drawTarot">洗牌并抽三张</button>
+          <article class="report hidden" id="tarotResult"></article>
+        </div>
+      </section>
+
+      <section class="screen" id="match">
+        <div class="topbar">
+          <button class="icon-btn" data-target="home" aria-label="返回">‹</button>
+          <h2>合盘配对</h2>
+          <span></span>
+        </div>
+        <div class="content">
+          <form class="profile-form" id="matchForm">
+            <label>TA 的称呼<input name="targetName" placeholder="比如 阿辰" /></label>
+            <div class="date-field" data-date-picker="target">
+              <span>TA 的出生日期</span>
+              <div class="date-selects">
+                <select name="targetYear" aria-label="TA 的出生年份"></select>
+                <select name="targetMonth" aria-label="TA 的出生月份"></select>
+                <select name="targetDay" aria-label="TA 的出生日期"></select>
+              </div>
+            </div>
+            <label>关系类型<select name="relation"><option>暧昧</option><option>恋人</option><option>前任</option><option>朋友</option><option>同事</option><option>家人</option></select></label>
+            <button class="primary-btn full" type="submit">生成合盘建议</button>
+          </form>
+          <article class="report hidden" id="matchResult"></article>
+        </div>
+      </section>
+
+      <section class="screen" id="history">
+        <div class="topbar">
+          <button class="icon-btn" data-target="home" aria-label="返回">‹</button>
+          <h2>历史记录</h2>
+          <button class="text-btn" data-action="clearHistory">清空</button>
+        </div>
+        <div class="content">
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <nav class="tabbar">
+        <button class="tab active" data-target="home"><span>⌂</span>首页</button>
+        <button class="tab" data-target="profile"><span>◌</span>命盘</button>
+        <button class="tab" data-target="chat"><span>✧</span>咨询</button>
+        <button class="tab" data-target="history"><span>□</span>记录</button>
+      </nav>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
