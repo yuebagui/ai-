@@ -506,43 +506,14 @@ select {
 }
 
 .tarot-art {
-  position: relative;
-  min-height: 144px;
+  display: block;
+  width: 98px;
+  height: 144px;
   border-radius: 8px;
-  overflow: hidden;
-  background: linear-gradient(160deg, var(--card-accent), #fff6df 64%);
+  object-fit: cover;
+  background: #efe6d2;
   border: 1px solid rgba(31, 39, 51, 0.16);
-  box-shadow: inset 0 0 0 6px rgba(255, 250, 240, 0.7);
-}
-
-.tarot-art::before,
-.tarot-art::after {
-  content: "";
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  border: 1px solid rgba(31, 39, 51, 0.22);
-  border-radius: 50%;
-}
-
-.tarot-art::before {
-  top: 18px;
-  height: 42px;
-}
-
-.tarot-art::after {
-  bottom: 18px;
-  height: 42px;
-}
-
-.tarot-symbol {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: rgba(31, 39, 51, 0.72);
-  font-size: 40px;
-  font-weight: 800;
+  box-shadow: 0 12px 24px rgba(31, 39, 51, 0.15);
 }
 
 .tarot-role {
@@ -559,6 +530,30 @@ select {
 .tarot-reading-card p {
   margin: 8px 0;
   line-height: 1.62;
+}
+
+.tarot-summary {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  background: rgba(196, 147, 70, 0.12);
+}
+
+.tarot-summary p {
+  margin-bottom: 0;
+}
+
+.tarot-summary strong:not(:first-child) {
+  display: block;
+  margin-top: 14px;
+}
+
+.plain-text {
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(31, 39, 51, 0.08);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 @keyframes shuffleLeft {

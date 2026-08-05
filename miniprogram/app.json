@@ -1,0 +1,12 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "灵犀命盘",
+    "navigationBarBackgroundColor": "#f6f1e8",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f1e8"
+  },
+  "sitemapLocation": "sitemap.json"
+}

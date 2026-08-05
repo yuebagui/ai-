@@ -1,0 +1,153 @@
+<view class="page">
+  <view wx:if="{{active === 'home'}}">
+    <view class="hero">
+      <image class="hero-img" src="/assets/celestial-hero.png" mode="aspectFill" />
+      <view class="hero-shade"></view>
+      <view class="hero-content">
+        <view class="brand-row">
+          <view class="brand-mark">灵</view>
+          <text>灵犀命盘</text>
+        </view>
+        <text class="eyebrow">{{todayLabel}}</text>
+        <text class="hero-title">{{daily.keyword}}</text>
+        <text class="hero-desc">{{daily.summary}}</text>
+      </view>
+    </view>
+
+    <view class="content overlap">
+      <view class="fortune-card">
+        <view class="score-ring">
+          <text class="score">{{daily.score}}</text>
+          <text class="score-label">综合</text>
+        </view>
+        <view class="fortune-grid">
+          <view><text class="metric">{{daily.love}}</text><text>爱情</text></view>
+          <view><text class="metric">{{daily.work}}</text><text>事业</text></view>
+          <view><text class="metric">{{daily.wealth}}</text><text>财运</text></view>
+          <view><text class="metric">{{daily.energy}}</text><text>状态</text></view>
+        </view>
+      </view>
+      <view class="actions">
+        <button class="primary" bindtap="askDaily">追问今日运势</button>
+        <button class="ghost" bindtap="saveDaily">保存运势卡</button>
+      </view>
+      <view class="section-title">
+        <text>快速测算</text>
+        <button class="text-btn" data-target="profile" bindtap="switchTab">完善资料</button>
+      </view>
+      <view class="tool-grid">
+        <button class="tool-card" data-target="profile" bindtap="switchTab"><text>命</text><view>基础命盘</view><small>性格、感情、事业</small></button>
+        <button class="tool-card" data-target="tarot" bindtap="switchTab"><text>牌</text><view>塔罗三牌</view><small>现状、阻碍、建议</small></button>
+        <button class="tool-card" data-target="match" bindtap="switchTab"><text>合</text><view>合盘配对</view><small>关系适配与建议</small></button>
+        <button class="tool-card" data-target="chat" bindtap="switchTab"><text>问</text><view>AI 命理师</view><small>围绕困惑继续聊</small></button>
+      </view>
+      <view class="dos">
+        <view><text>宜</text><text>{{daily.do}}</text></view>
+        <view><text>忌</text><text>{{daily.dont}}</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{active === 'profile'}}" class="panel">
+    <view class="topbar"><button bindtap="goHome">‹</button><text>我的命盘</text><button bindtap="resetProfile">重填</button></view>
+    <view class="content">
+      <input placeholder="昵称，比如 小月" value="{{profile.nickname}}" data-field="nickname" bindinput="updateProfile" />
+      <picker mode="date" value="{{profile.birthDate}}" start="1940-01-01" end="{{maxDate}}" bindchange="changeBirthDate">
+        <view class="picker-field">{{profile.birthDate || '选择出生日期'}}</view>
+      </picker>
+      <picker mode="selector" range="{{birthTimes}}" value="{{birthTimeIndex}}" bindchange="changeBirthTime">
+        <view class="picker-field">{{profile.birthTime}}</view>
+      </picker>
+      <picker mode="selector" range="{{focusOptions}}" value="{{focusIndex}}" bindchange="changeFocus">
+        <view class="picker-field">关注方向：{{profile.focus}}</view>
+      </picker>
+      <button class="primary full" bindtap="generateProfile">生成基础命盘</button>
+      <view wx:if="{{profileReport}}" class="report">
+        <view class="report-head"><text>专属报告</text><button bindtap="saveProfile">保存</button></view>
+        <text class="report-title">{{profileReport.title}}</text>
+        <text class="paragraph">{{profileReport.content}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{active === 'chat'}}" class="panel">
+    <view class="topbar"><button bindtap="goHome">‹</button><text>AI 命理师</text><button bindtap="clearChat">清空</button></view>
+    <view class="quick-prompts">
+      <button data-prompt="我最近感情运怎么样？" bindtap="usePrompt">感情运</button>
+      <button data-prompt="我适合换工作吗？" bindtap="usePrompt">换工作</button>
+      <button data-prompt="接下来一个月需要注意什么？" bindtap="usePrompt">月度提醒</button>
+    </view>
+    <scroll-view class="messages" scroll-y>
+      <view wx:for="{{chat}}" wx:key="index" class="message {{item.role}}">{{item.content}}</view>
+    </scroll-view>
+    <view class="composer">
+      <input placeholder="说说你想问的事" value="{{chatInput}}" bindinput="updateChatInput" />
+      <button class="primary" bindtap="sendChat">发送</button>
+    </view>
+  </view>
+
+  <view wx:if="{{active === 'tarot'}}" class="panel">
+    <view class="topbar"><button bindtap="goHome">‹</button><text>塔罗三牌</text><view></view></view>
+    <view class="content">
+      <input placeholder="比如：这段关系接下来会怎样？" value="{{tarotQuestion}}" bindinput="updateTarotQuestion" />
+      <text class="ritual">{{tarotStatus}}</text>
+      <view class="tarot-stage {{isShuffling ? 'shuffling' : ''}}">
+        <view wx:for="{{tarotSlots}}" wx:key="*this" class="tarot-back {{tarotRevealed ? 'revealed' : ''}}">✦</view>
+      </view>
+      <button class="primary full" bindtap="drawTarot" disabled="{{isShuffling}}">{{tarotButton}}</button>
+      <view wx:if="{{tarotResult.length}}" class="report">
+        <view class="report-head"><text>三牌结果</text><button bindtap="saveTarot">保存</button></view>
+        <view wx:for="{{tarotResult}}" wx:key="role" class="tarot-reading">
+          <image class="tarot-art" src="{{item.image}}" mode="aspectFill" />
+          <view>
+            <text class="tarot-role">{{item.role}}</text>
+            <text class="tarot-name">{{item.name}}{{item.reversed ? '逆位' : '正位'}}</text>
+            <text class="tarot-keyword">关键词：{{item.meaning}}</text>
+          </view>
+        </view>
+        <view wx:if="{{tarotSummary}}" class="tarot-summary">
+          <text class="summary-title">命理师解读</text>
+          <text class="paragraph">{{tarotSummary.reading}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{active === 'match'}}" class="panel">
+    <view class="topbar"><button bindtap="goHome">‹</button><text>合盘配对</text><view></view></view>
+    <view class="content">
+      <input placeholder="TA 的称呼，比如 阿辰" value="{{match.targetName}}" data-field="targetName" bindinput="updateMatch" />
+      <picker mode="date" value="{{match.targetBirth}}" start="1940-01-01" end="{{maxDate}}" bindchange="changeTargetBirth">
+        <view class="picker-field">{{match.targetBirth || '选择 TA 的出生日期'}}</view>
+      </picker>
+      <picker mode="selector" range="{{relations}}" value="{{relationIndex}}" bindchange="changeRelation">
+        <view class="picker-field">关系类型：{{match.relation}}</view>
+      </picker>
+      <button class="primary full" bindtap="generateMatch">生成合盘建议</button>
+      <view wx:if="{{matchReport}}" class="report">
+        <view class="report-head"><text>合盘建议</text><button bindtap="saveMatch">保存</button></view>
+        <text class="report-title">{{matchReport.title}}</text>
+        <text class="paragraph">{{matchReport.content}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{active === 'history'}}" class="panel">
+    <view class="topbar"><button bindtap="goHome">‹</button><text>历史记录</text><button bindtap="clearHistory">清空</button></view>
+    <view class="content history-list">
+      <view wx:if="{{!history.length}}" class="history-item"><text>还没有记录</text><text>保存运势、命盘、塔罗或合盘后会出现在这里。</text></view>
+      <view wx:for="{{history}}" wx:key="id" class="history-item">
+        <text class="history-meta">{{item.type}} · {{item.createdAt}}</text>
+        <text class="history-title">{{item.title}}</text>
+        <text class="paragraph">{{item.content}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tabbar">
+    <button class="{{active === 'home' ? 'active' : ''}}" data-target="home" bindtap="switchTab">首页</button>
+    <button class="{{active === 'profile' ? 'active' : ''}}" data-target="profile" bindtap="switchTab">命盘</button>
+    <button class="{{active === 'chat' ? 'active' : ''}}" data-target="chat" bindtap="switchTab">咨询</button>
+    <button class="{{active === 'history' ? 'active' : ''}}" data-target="history" bindtap="switchTab">记录</button>
+  </view>
+</view>

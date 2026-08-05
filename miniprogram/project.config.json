@@ -1,0 +1,15 @@
+{
+  "appid": "wxe74757edcf1b94dd",
+  "projectname": "lingxi-fortune",
+  "compileType": "miniprogram",
+  "libVersion": "latest",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "minifyWXML": true
+  },
+  "condition": {}
+}
