@@ -4,6 +4,8 @@ const path = require("path");
 
 const root = process.cwd();
 const port = Number(process.env.PORT || 4173);
+const openAiApiKey = process.env.OPENAI_API_KEY;
+const openAiModel = process.env.OPENAI_MODEL || "gpt-4.1-mini";
 const kimiApiKey = process.env.KIMI_API_KEY || process.env.MOONSHOT_API_KEY;
 const kimiModel = process.env.KIMI_MODEL || "kimi-k2.6";
 const kimiBaseUrl = process.env.KIMI_BASE_URL || "https://api.moonshot.cn/v1";
@@ -50,16 +52,22 @@ async function handleTarot(req, res) {
     sendJson(res, 405, { error: "Method not allowed" });
     return;
   }
-  if (!kimiApiKey) {
-    sendJson(res, 503, { error: "KIMI_API_KEY is not configured" });
+  if (!openAiApiKey && !kimiApiKey) {
+    sendJson(res, 503, { error: "OPENAI_API_KEY or KIMI_API_KEY is not configured" });
     return;
   }
 
   const payload = JSON.parse(await readBody(req));
+  const prompt = buildTarotPrompt(payload);
+  const reading = openAiApiKey ? await callOpenAiTarot(prompt) : await callKimiTarot(prompt);
+  sendJson(res, 200, { reading });
+}
+
+function buildTarotPrompt(payload) {
   const cardText = payload.spread
     .map((card) => `${card.role}：${card.name}${card.direction}，关键词：${card.keyword}`)
     .join("\n");
-  const prompt = `
+  return `
 你是“灵犀命盘”的塔罗解读师。用户已经完成三牌抽取，请像真正会读牌的人一样，根据问题和牌阵自由解读。
 
 用户问题：${payload.question || "我现在最需要看见什么？"}
@@ -76,7 +84,40 @@ ${cardText}
 6. 不要出现“说人话”“作为AI”“仅供娱乐”等生硬措辞。
 7. 180到260字，中文输出，分成2到3段。
 `.trim();
+}
 
+async function callOpenAiTarot(prompt) {
+  const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${openAiApiKey}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      model: openAiModel,
+      input: [
+        {
+          role: "system",
+          content: "你是一位中文表达自然、判断直接、擅长综合牌阵的塔罗解读师。你会认真根据用户问题与三张牌给出具体解读。",
+        },
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+      temperature: 0.9,
+      max_output_tokens: 600,
+    }),
+  });
+  if (!aiResponse.ok) {
+    const errorText = await aiResponse.text();
+    throw new Error(`OpenAI tarot request failed: ${errorText.slice(0, 200)}`);
+  }
+  const data = await aiResponse.json();
+  return data.output_text || "";
+}
+
+async function callKimiTarot(prompt) {
   const requestBody = JSON.stringify({
     model: kimiModel,
     messages: [
@@ -113,7 +154,7 @@ ${cardText}
     return;
   }
   const data = await aiResponse.json();
-  sendJson(res, 200, { reading: data.choices?.[0]?.message?.content || "" });
+  return data.choices?.[0]?.message?.content || "";
 }
 
 function serveStatic(req, res) {
@@ -133,7 +174,7 @@ function serveStatic(req, res) {
 
 const server = http.createServer((req, res) => {
   if (req.url.startsWith("/api/tarot-reading")) {
-    handleTarot(req, res).catch((error) => sendJson(res, 500, { error: error.message }));
+    handleTarot(req, res).catch((error) => sendJson(res, 500, { error: error.message, detail: error.cause?.message || "" }));
     return;
   }
   serveStatic(req, res);

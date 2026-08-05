@@ -69,8 +69,9 @@ export default {
     if (url.pathname === "/api/tarot-reading") {
       if (request.method === "OPTIONS") return jsonResponse({ ok: true });
       if (request.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
+      const openAiApiKey = env.OPENAI_API_KEY;
       const kimiApiKey = env.KIMI_API_KEY || env.MOONSHOT_API_KEY;
-      if (!kimiApiKey) return jsonResponse({ error: "KIMI_API_KEY is not configured" }, 503);
+      if (!openAiApiKey && !kimiApiKey) return jsonResponse({ error: "OPENAI_API_KEY or KIMI_API_KEY is not configured" }, 503);
 
       const payload = await request.json().catch(() => null);
       if (!payload || !Array.isArray(payload.spread)) return jsonResponse({ error: "Invalid tarot payload" }, 400);
@@ -96,43 +97,69 @@ export default {
 7. 180到260字，中文输出，分成2到3段。
 \`.trim();
 
-      const primaryBaseUrl = env.KIMI_BASE_URL || "https://api.moonshot.cn/v1";
-      const fallbackBaseUrl = primaryBaseUrl.includes("moonshot.cn") ? "https://api.moonshot.ai/v1" : "https://api.moonshot.cn/v1";
-      const requestBody = JSON.stringify({
-        model: env.KIMI_MODEL || "kimi-k2.6",
-        messages: [
-          {
-            role: "system",
-            content: "你是一位中文表达自然、判断直接、擅长综合牌阵的塔罗解读师。你会认真根据用户问题与三张牌给出具体解读。",
+      let reading = "";
+      if (openAiApiKey) {
+        const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: {
+            authorization: \`Bearer \${openAiApiKey}\`,
+            "content-type": "application/json",
           },
-          {
-            role: "user",
-            content: prompt,
+          body: JSON.stringify({
+            model: env.OPENAI_MODEL || "gpt-4.1-mini",
+            input: [
+              {
+                role: "system",
+                content: "你是一位中文表达自然、判断直接、擅长综合牌阵的塔罗解读师。你会认真根据用户问题与三张牌给出具体解读。",
+              },
+              {
+                role: "user",
+                content: prompt,
+              },
+            ],
+            temperature: 0.9,
+            max_output_tokens: 600,
+          }),
+        });
+        if (!aiResponse.ok) return jsonResponse({ error: "AI tarot request failed" }, 502);
+        const data = await aiResponse.json();
+        reading = data.output_text || "";
+      } else {
+        const primaryBaseUrl = env.KIMI_BASE_URL || "https://api.moonshot.cn/v1";
+        const fallbackBaseUrl = primaryBaseUrl.includes("moonshot.cn") ? "https://api.moonshot.ai/v1" : "https://api.moonshot.cn/v1";
+        const requestBody = JSON.stringify({
+          model: env.KIMI_MODEL || "kimi-k2.6",
+          messages: [
+            {
+              role: "system",
+              content: "你是一位中文表达自然、判断直接、擅长综合牌阵的塔罗解读师。你会认真根据用户问题与三张牌给出具体解读。",
+            },
+            {
+              role: "user",
+              content: prompt,
+            },
+          ],
+          temperature: 0.9,
+          max_completion_tokens: 600,
+          thinking: { type: "disabled" },
+        });
+        const requestOptions = {
+          method: "POST",
+          headers: {
+            authorization: \`Bearer \${kimiApiKey}\`,
+            "content-type": "application/json",
           },
-        ],
-        temperature: 0.9,
-        max_completion_tokens: 600,
-        thinking: { type: "disabled" },
-      });
-      const requestOptions = {
-        method: "POST",
-        headers: {
-          authorization: \`Bearer \${kimiApiKey}\`,
-          "content-type": "application/json",
-        },
-        body: requestBody,
-      };
-      let aiResponse = await fetch(\`\${primaryBaseUrl}/chat/completions\`, requestOptions);
-      if (aiResponse.status === 401 && !env.KIMI_BASE_URL) {
-        aiResponse = await fetch(\`\${fallbackBaseUrl}/chat/completions\`, requestOptions);
+          body: requestBody,
+        };
+        let aiResponse = await fetch(\`\${primaryBaseUrl}/chat/completions\`, requestOptions);
+        if (aiResponse.status === 401 && !env.KIMI_BASE_URL) {
+          aiResponse = await fetch(\`\${fallbackBaseUrl}/chat/completions\`, requestOptions);
+        }
+        if (!aiResponse.ok) return jsonResponse({ error: "AI tarot request failed" }, 502);
+        const data = await aiResponse.json();
+        reading = data.choices?.[0]?.message?.content || "";
       }
 
-      if (!aiResponse.ok) {
-        return jsonResponse({ error: "AI tarot request failed" }, 502);
-      }
-
-      const data = await aiResponse.json();
-      const reading = data.choices?.[0]?.message?.content || "";
       return jsonResponse({ reading });
     }
 
