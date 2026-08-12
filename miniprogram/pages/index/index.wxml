@@ -6,7 +6,7 @@
       <view class="hero-content">
         <view class="brand-row">
           <view class="brand-mark">灵</view>
-          <text>灵犀命盘</text>
+          <text>心向日签</text>
         </view>
         <text class="eyebrow">{{todayLabel}}</text>
         <text class="hero-title">{{daily.keyword}}</text>
@@ -23,23 +23,23 @@
         <view class="fortune-grid">
           <view><text class="metric">{{daily.love}}</text><text>爱情</text></view>
           <view><text class="metric">{{daily.work}}</text><text>事业</text></view>
-          <view><text class="metric">{{daily.wealth}}</text><text>财运</text></view>
+          <view><text class="metric">{{daily.wealth}}</text><text>资源</text></view>
           <view><text class="metric">{{daily.energy}}</text><text>状态</text></view>
         </view>
       </view>
       <view class="actions">
-        <button class="primary" bindtap="askDaily">追问今日运势</button>
-        <button class="ghost" bindtap="saveDaily">保存运势卡</button>
+        <button class="primary" bindtap="askDaily">追问今日心向</button>
+        <button class="ghost" bindtap="saveDaily">保存心向卡</button>
       </view>
       <view class="section-title">
-        <text>快速测算</text>
+        <text>快速体验</text>
         <button class="text-btn" data-target="profile" bindtap="switchTab">完善资料</button>
       </view>
       <view class="tool-grid">
-        <button class="tool-card" data-target="profile" bindtap="switchTab"><text>命</text><view>基础命盘</view><small>性格、感情、事业</small></button>
-        <button class="tool-card" data-target="tarot" bindtap="switchTab"><text>牌</text><view>塔罗三牌</view><small>现状、阻碍、建议</small></button>
-        <button class="tool-card" data-target="match" bindtap="switchTab"><text>合</text><view>合盘配对</view><small>关系适配与建议</small></button>
-        <button class="tool-card" data-target="chat" bindtap="switchTab"><text>问</text><view>AI 命理师</view><small>围绕困惑继续聊</small></button>
+        <button class="tool-card" data-target="profile" bindtap="switchTab"><text>记</text><view>自我小记</view><small>状态、关注、提醒</small></button>
+        <button class="tool-card" data-target="tarot" bindtap="switchTab"><text>签</text><view>三张心向卡</view><small>现状、卡点、建议</small></button>
+        <button class="tool-card" data-target="match" bindtap="switchTab"><text>伴</text><view>关系小记</view><small>互动观察与建议</small></button>
+        <button class="tool-card" data-target="chat" bindtap="switchTab"><text>问</text><view>AI 陪伴</view><small>围绕困惑继续聊</small></button>
       </view>
       <view class="dos">
         <view><text>宜</text><text>{{daily.do}}</text></view>
@@ -49,7 +49,7 @@
   </view>
 
   <view wx:if="{{active === 'profile'}}" class="panel">
-    <view class="topbar"><button bindtap="goHome">‹</button><text>我的命盘</text><button bindtap="resetProfile">重填</button></view>
+    <view class="topbar"><button bindtap="goHome">‹</button><text>我的小记</text><button bindtap="resetProfile">重填</button></view>
     <view class="content">
       <input placeholder="昵称，比如 小月" value="{{profile.nickname}}" data-field="nickname" bindinput="updateProfile" />
       <picker mode="date" value="{{profile.birthDate}}" start="1940-01-01" end="{{maxDate}}" bindchange="changeBirthDate">
@@ -61,7 +61,7 @@
       <picker mode="selector" range="{{focusOptions}}" value="{{focusIndex}}" bindchange="changeFocus">
         <view class="picker-field">关注方向：{{profile.focus}}</view>
       </picker>
-      <button class="primary full" bindtap="generateProfile">生成基础命盘</button>
+      <button class="primary full" bindtap="generateProfile">生成自我小记</button>
       <view wx:if="{{profileReport}}" class="report">
         <view class="report-head"><text>专属报告</text><button bindtap="saveProfile">保存</button></view>
         <text class="report-title">{{profileReport.title}}</text>
@@ -71,9 +71,9 @@
   </view>
 
   <view wx:if="{{active === 'chat'}}" class="panel">
-    <view class="topbar"><button bindtap="goHome">‹</button><text>AI 命理师</text><button bindtap="clearChat">清空</button></view>
+    <view class="topbar"><button bindtap="goHome">‹</button><text>AI 陪伴</text><button bindtap="clearChat">清空</button></view>
     <view class="quick-prompts">
-      <button data-prompt="我最近感情运怎么样？" bindtap="usePrompt">感情运</button>
+      <button data-prompt="我最近这段关系状态怎么样？" bindtap="usePrompt">关系状态</button>
       <button data-prompt="我适合换工作吗？" bindtap="usePrompt">换工作</button>
       <button data-prompt="接下来一个月需要注意什么？" bindtap="usePrompt">月度提醒</button>
     </view>
@@ -87,7 +87,7 @@
   </view>
 
   <view wx:if="{{active === 'tarot'}}" class="panel">
-    <view class="topbar"><button bindtap="goHome">‹</button><text>塔罗三牌</text><view></view></view>
+    <view class="topbar"><button bindtap="goHome">‹</button><text>三张心向卡</text><view></view></view>
     <view class="content">
       <input placeholder="比如：这段关系接下来会怎样？" value="{{tarotQuestion}}" bindinput="updateTarotQuestion" />
       <text class="ritual">{{tarotStatus}}</text>
@@ -106,7 +106,7 @@
           </view>
         </view>
         <view wx:if="{{tarotSummary}}" class="tarot-summary">
-          <text class="summary-title">命理师解读</text>
+          <text class="summary-title">AI 解读</text>
           <text class="paragraph">{{tarotSummary.reading}}</text>
         </view>
       </view>
@@ -114,7 +114,7 @@
   </view>
 
   <view wx:if="{{active === 'match'}}" class="panel">
-    <view class="topbar"><button bindtap="goHome">‹</button><text>合盘配对</text><view></view></view>
+    <view class="topbar"><button bindtap="goHome">‹</button><text>关系小记</text><view></view></view>
     <view class="content">
       <input placeholder="TA 的称呼，比如 阿辰" value="{{match.targetName}}" data-field="targetName" bindinput="updateMatch" />
       <picker mode="date" value="{{match.targetBirth}}" start="1940-01-01" end="{{maxDate}}" bindchange="changeTargetBirth">
@@ -123,9 +123,9 @@
       <picker mode="selector" range="{{relations}}" value="{{relationIndex}}" bindchange="changeRelation">
         <view class="picker-field">关系类型：{{match.relation}}</view>
       </picker>
-      <button class="primary full" bindtap="generateMatch">生成合盘建议</button>
+      <button class="primary full" bindtap="generateMatch">生成关系建议</button>
       <view wx:if="{{matchReport}}" class="report">
-        <view class="report-head"><text>合盘建议</text><button bindtap="saveMatch">保存</button></view>
+        <view class="report-head"><text>关系建议</text><button bindtap="saveMatch">保存</button></view>
         <text class="report-title">{{matchReport.title}}</text>
         <text class="paragraph">{{matchReport.content}}</text>
       </view>
@@ -135,7 +135,7 @@
   <view wx:if="{{active === 'history'}}" class="panel">
     <view class="topbar"><button bindtap="goHome">‹</button><text>历史记录</text><button bindtap="clearHistory">清空</button></view>
     <view class="content history-list">
-      <view wx:if="{{!history.length}}" class="history-item"><text>还没有记录</text><text>保存运势、命盘、塔罗或合盘后会出现在这里。</text></view>
+      <view wx:if="{{!history.length}}" class="history-item"><text>还没有记录</text><text>保存心向卡、自我小记或关系建议后会出现在这里。</text></view>
       <view wx:for="{{history}}" wx:key="id" class="history-item">
         <text class="history-meta">{{item.type}} · {{item.createdAt}}</text>
         <text class="history-title">{{item.title}}</text>
@@ -146,7 +146,7 @@
 
   <view class="tabbar">
     <button class="{{active === 'home' ? 'active' : ''}}" data-target="home" bindtap="switchTab">首页</button>
-    <button class="{{active === 'profile' ? 'active' : ''}}" data-target="profile" bindtap="switchTab">命盘</button>
+    <button class="{{active === 'profile' ? 'active' : ''}}" data-target="profile" bindtap="switchTab">小记</button>
     <button class="{{active === 'chat' ? 'active' : ''}}" data-target="chat" bindtap="switchTab">咨询</button>
     <button class="{{active === 'history' ? 'active' : ''}}" data-target="history" bindtap="switchTab">记录</button>
   </view>

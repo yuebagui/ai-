@@ -59,7 +59,7 @@ async function handleTarot(req, res) {
 
   const payload = JSON.parse(await readBody(req));
   const prompt = buildTarotPrompt(payload);
-  const reading = openAiApiKey ? await callOpenAiTarot(prompt) : await callKimiTarot(prompt);
+  const reading = kimiApiKey ? await callKimiTarot(prompt) : await callOpenAiTarot(prompt);
   sendJson(res, 200, { reading });
 }
 
@@ -68,7 +68,7 @@ function buildTarotPrompt(payload) {
     .map((card) => `${card.role}：${card.name}${card.direction}，关键词：${card.keyword}`)
     .join("\n");
   return `
-你是“灵犀命盘”的塔罗解读师。用户已经完成三牌抽取，请像真正会读牌的人一样，根据问题和牌阵自由解读。
+你是“心向日签”的塔罗解读师。用户已经完成三牌抽取，请像真正会读牌的人一样，根据问题和牌阵自由解读。
 
 用户问题：${payload.question || "我现在最需要看见什么？"}
 
@@ -130,7 +130,7 @@ async function callKimiTarot(prompt) {
         content: prompt,
       },
     ],
-    temperature: 0.9,
+    temperature: 0.6,
     max_completion_tokens: 600,
     thinking: { type: "disabled" },
   });
@@ -150,8 +150,7 @@ async function callKimiTarot(prompt) {
 
   if (!aiResponse.ok) {
     const errorText = await aiResponse.text();
-    sendJson(res, 502, { error: "AI tarot request failed", detail: errorText.slice(0, 200) });
-    return;
+    throw new Error(`Kimi tarot request failed: ${errorText.slice(0, 200)}`);
   }
   const data = await aiResponse.json();
   return data.choices?.[0]?.message?.content || "";
@@ -181,5 +180,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, "127.0.0.1", () => {
-  console.log(`Lingxi dev server running at http://127.0.0.1:${port}`);
+  console.log(`Xinxiang dev server running at http://127.0.0.1:${port}`);
 });
