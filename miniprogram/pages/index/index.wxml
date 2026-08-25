@@ -5,7 +5,7 @@
       <view class="hero-shade"></view>
       <view class="hero-content">
         <view class="brand-row">
-          <view class="brand-mark">灵</view>
+          <view class="brand-mark">心</view>
           <text>心向日签</text>
         </view>
         <text class="eyebrow">{{todayLabel}}</text>

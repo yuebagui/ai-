@@ -1,3 +1,7 @@
 node_modules/
 .pnpm-store/
 dist/
+.DS_Store
+network-diagnostics/
+network_diagnose.sh
+summarize_mihomo_nodes.py

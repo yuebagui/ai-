@@ -31,6 +31,38 @@ function archetype(profile) {
   return "冬水沉思型";
 }
 
+function buildProfileReportText(profile) {
+  const type = archetype(profile);
+  const name = profile.nickname || "你";
+  return {
+    title: `${name}的关键词：${type}`,
+    content: [
+      `性格底色：${name}属于${type}，直觉敏锐，遇到重要关系和选择时，会先在心里反复推演。你的优势不是立刻冲出去，而是能从细节里判断局势。`,
+      "情感模式：你在关系里重视稳定回应。若对方忽冷忽热，你容易反复确认对方怎么想，这会放大消耗。更适合你的关系，是有明确表达、节奏稳定、行动持续的人。",
+      "事业优势：你适合做需要判断、审美、沟通或长期积累的事情。近期不宜一次推翻所有计划，先从一个可见成果开始，会比等待完美时机更有帮助。",
+      `近期提醒：围绕${profile.focus}的问题，答案不会只来自外部信号。你需要把“我真正想要什么”和“我害怕失去什么”分开看。接下来三天，给自己设置一个能完成的小行动；遇到含糊的人或事，先看行动稳定性。`
+    ].join("\n\n")
+  };
+}
+
+function buildChatReply(question, profile, daily) {
+  const focus = profile.focus || "你最在意的方向";
+  const type = archetype(profile);
+  const lower = question.toLowerCase();
+  let topic = "这件事";
+  if (/感情|关系|复合|喜欢|恋爱|他|她|ta/i.test(question)) topic = "这段关系";
+  if (/工作|事业|离职|跳槽|offer|面试|项目/i.test(question)) topic = "事业选择";
+  if (/财|钱|收入|支出|投资/i.test(question)) topic = "财务状态";
+  if (lower.includes("死") || /生病|投资/.test(question)) {
+    return "这个问题更适合交给现实里的专业支持来判断。我可以陪你整理情绪和决策思路，但不会对健康、生命或投资结果做断言。先把能确认的信息列出来，再找可信任的人一起看。";
+  }
+  return [
+    `我听见你真正想确认的是“${topic}接下来有没有更清晰的方向”。结合你的${type}特质，你容易在不确定时反复寻找信号，但答案更适合从行动稳定性里看。`,
+    `从${focus}角度看，近期关键词是“${daily.keyword}”。这不是让你等待外界给答案，而是提醒你先做一个小验证：看对方或环境是否愿意给出明确回应、具体时间和持续行动。`,
+    "建议你接下来三天做一件事：把最想确认的问题用一句话表达出来。若对方回避、拖延或只给情绪价值，你就先把重心收回自己。"
+  ].join("\n\n");
+}
+
 function normalizeAiTarotText(value) {
   if (!value) return "";
   return String(value)
@@ -128,10 +160,7 @@ Page({
       wx.showToast({ title: "请选择生日", icon: "none" });
       return;
     }
-    const name = this.data.profile.nickname || "你";
-    const type = archetype(this.data.profile);
-    const content = `${name}属于${type}，直觉敏锐，遇到重要关系和选择时，会先在心里反复推演。你在关系里重视稳定回应，若对方忽冷忽热，容易把注意力放在对方到底怎么想。事业上适合做需要判断、审美、沟通或长期积累的事情。围绕${this.data.profile.focus}的问题，建议你把真正想要的东西和害怕失去的东西分开看。`;
-    const report = { title: `${name}的关键词：${type}`, content };
+    const report = buildProfileReportText(this.data.profile);
     wx.setStorageSync("profile", this.data.profile);
     this.setData({ profileReport: report });
     this.renderDaily();
@@ -166,7 +195,7 @@ Page({
   sendChat() {
     const question = this.data.chatInput.trim();
     if (!question) return;
-    const reply = `我听见你真正想确认的是这件事接下来有没有更清晰的方向。结合你的${archetype(this.data.profile)}特质，近期关键词是“${this.data.daily.keyword}”。建议你先做一个小验证：看对方或环境是否愿意给出明确回应、具体时间和持续行动。`;
+    const reply = buildChatReply(question, this.data.profile, this.data.daily);
     const chat = [...this.data.chat, { role: "user", content: question }, { role: "ai", content: reply }];
     wx.setStorageSync("chat", chat);
     this.setData({ chat, chatInput: "" });
@@ -174,7 +203,7 @@ Page({
   },
   clearChat() {
     wx.removeStorageSync("chat");
-    this.setData({ chat: [{ role: "ai", content: "我是心向日签。你可以问感情、事业、财务或最近的状态。" }] });
+    this.setData({ chat: [{ role: "ai", content: "我是心向日签。你可以问感情、事业、财务或最近的状态，我会给你偏陪伴和自我觉察向的分析，也会尽量把建议落到现实行动上。" }] });
   },
   updateTarotQuestion(event) {
     this.setData({ tarotQuestion: event.detail.value });

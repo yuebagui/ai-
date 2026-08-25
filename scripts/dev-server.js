@@ -4,6 +4,7 @@ const path = require("path");
 
 const root = process.cwd();
 const port = Number(process.env.PORT || 4173);
+const host = process.env.HOST || "127.0.0.1";
 const openAiApiKey = process.env.OPENAI_API_KEY;
 const openAiModel = process.env.OPENAI_MODEL || "gpt-4.1-mini";
 const kimiApiKey = process.env.KIMI_API_KEY || process.env.MOONSHOT_API_KEY;
@@ -179,6 +180,6 @@ const server = http.createServer((req, res) => {
   serveStatic(req, res);
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Xinxiang dev server running at http://127.0.0.1:${port}`);
+server.listen(port, host, () => {
+  console.log(`Xinxiang dev server running at http://${host}:${port}`);
 });
